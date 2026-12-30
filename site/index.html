@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Found by Orion: find crypto you left behind</title>
+<link rel="preload" href="font.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="canonical" href="https://foundbyorion.com/"><meta name="theme-color" content="#0b0a0a">
+<meta name="description" content="Paste a wallet address and see crypto you may have left in old contracts, bridges, staking and other chains. Free to check. No wallet connection.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Found by Orion"><meta property="og:url" content="https://foundbyorion.com/"><meta property="og:title" content="You may have left crypto behind"><meta property="og:description" content="Paste a wallet address and see crypto you may have left in old contracts, bridges, staking and other chains. Free to check. No wallet connection."><meta property="og:image" content="https://foundbyorion.com/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Found by Orion. You may have left crypto behind."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@FoundbyOrion">
+<style>@font-face{font-family:"Schibsted Grotesk";src:url(font.woff2) format("woff2");font-weight:400 900;font-display:swap}
+:root{--night:#0b0a0a;--ink:#17171c;--hot:#c93a10;--paper:#fff;--soft:#5a5a66;--line:#34302e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;color-scheme:dark;background:var(--night);color:#fff;font:400 17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0;text-wrap:balance;font-weight:700}h2{font-size:clamp(30px,4.6vw,46px)}h3{font-size:21px;line-height:1.2}
+p{margin:0;max-width:62ch}a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(40px,6vw,84px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border:0;border-radius:8px;background:var(--hot);color:#fff;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.btn:disabled{opacity:.6;cursor:wait}:focus-visible{outline:3px solid #f0b232;outline-offset:3px}
+code{font:14px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center;padding:16px max(5vw,16px)}header b{font-size:21px;margin-right:auto;display:flex;align-items:center;gap:10px}header img{width:38px;height:38px}.top{background:radial-gradient(95% 85% at 88% 8%,#f7a23c 0,#ec5a22 26%,#8d210b 52%,#2a0d07 74%,var(--night) 96%);overflow:hidden}.hero .in{position:relative}.mark{position:absolute;right:0;top:-34px;width:min(27vw,262px);height:auto}@media(max-width:560px){header b{width:100%}header a{font-size:16px}}@media(max-width:760px){.top{background:radial-gradient(120% 46% at 95% 0,#ec5a22 0,#8d210b 38%,#2a0d07 68%,var(--night) 100%)}.mark{display:none}}header a{min-height:44px;display:inline-flex;align-items:center}
+.hero{padding:clamp(20px,3vw,44px) max(5vw,16px) clamp(52px,7vw,96px)}
+.hero h1{font-size:clamp(36px,6.4vw,68px);max-width:15ch}.hero .lead{margin:16px 0 34px;font-size:19px;max-width:56ch}@media(min-width:761px){.hero h1,.hero .lead{max-width:min(56ch,calc(100% - min(27vw,262px) - 24px))}.hero h1{max-width:min(15ch,calc(100% - min(27vw,262px) - 24px))}}
+.tag{position:relative;background:var(--paper);color:var(--ink);color-scheme:light;border-radius:14px;padding:30px 30px 30px clamp(74px,13vw,150px);clip-path:polygon(clamp(34px,6vw,70px) 0,100% 0,100% 100%,clamp(34px,6vw,70px) 100%,0 calc(100% - 64px),0 64px)}
+.wrap{position:relative;filter:drop-shadow(0 12px 0 #a62c0a)}
+.hole{position:absolute;left:clamp(20px,4vw,48px);top:50%;width:34px;height:34px;margin-top:-17px;border-radius:50%;background:#1b0a06;box-shadow:0 0 0 9px #f0b232}
+label{font-weight:700;font-size:21px;display:block}.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+#addr{flex:1 1 300px;min-height:48px;font:16px/1.4 ui-monospace,Menlo,monospace;padding:12px 14px;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink)}
+.link{background:none;border:0;padding:0;min-height:44px;font:inherit;color:var(--hot);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.tag small{font-size:15px;color:var(--soft);display:block}
+#out:not(:empty){border-top:2px dashed #c9c9d2;margin-top:18px;padding-top:20px}
+#out h3{font-size:clamp(28px,4.6vw,44px);line-height:1.05}#out .usd{font-size:20px;margin-top:6px}#out ol{padding-left:22px;margin:14px 0;display:grid;gap:8px}#out .ok{display:inline-block;background:#ffe9d6;color:#8a2508;padding:4px 10px;border-radius:6px;font-size:15px;margin:12px 0}#out section{margin-top:26px}#out section>h4{font-size:19px;margin:0 0 4px}.hit{border-top:1px solid #d5d5dc}.hit summary{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:center;min-height:52px;padding:10px 0;cursor:pointer;font-weight:700}.hit summary span:last-child{color:var(--hot)}.hit div{padding:0 0 16px}.hit p{font-size:16px;margin-top:6px}.fee{margin-top:28px;background:#1b0a06;color:#fff;border-radius:12px;padding:20px}.fee h4{font-size:20px;margin:0 0 6px}.fee code{display:block;margin:12px 0;font-size:15px}.fee .btn{min-height:44px}.eg{display:inline-block;background:var(--ink);color:#fff;padding:3px 10px;border-radius:6px;font-size:14px;margin-bottom:10px}
+</style>
+<div class="top"><header><b><img src="orion.png" alt="" width="38" height="38">Found by Orion</b><a href="#how">How it works</a><a href="#treasuries">For treasuries</a><a href="#safe">Is this safe?</a></header>
+<main>
+<section class="hero"><div class="in"><img class="mark" src="orion.png" alt="OrionScope archer logo" width="300" height="300"><h1>You may have left crypto behind</h1><p class="lead">Projects upgrade, move and shut down. Paste one address and we look through <b id="np">hundreds of</b> old projects and <b id="nc">many</b> chains for anything still in your name.</p>
+<div class="wrap"><div class="tag"><span class="hole" aria-hidden="true"></span>
+<form id="f"><label for="addr">Paste any wallet address</label><div class="row"><input id="addr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0x… or name.eth"><button class="btn" id="go">Check wallet</button></div></form>
+<small>Paste up to 50 wallets at once. Read only: you never connect your wallet here. <button class="link" id="eg" type="button">See an example</button></small><small>Prefer Telegram? <a href="https://t.me/FoundByOrionBot" target="_blank" rel="noopener" style="color:inherit;font-weight:700">Use @FoundByOrionBot</a>. It can also watch a wallet and message you if something new turns up.</small>
+<div id="out" aria-live="polite"></div></div></div></div></section></div>
+
+<style>#how{background:var(--night)}#how #more{color:#ff9a4d}.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:34px}.steps p{margin-top:8px}.pots{margin-top:48px;border-top:3px solid #ec5a22}.pot{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:20px;padding:20px 0;border-bottom:1px solid #d5d5dc}#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:0 28px;margin-top:16px}#list div{padding:10px 0;border-bottom:1px solid var(--line)}#list span{display:block;color:#b3aaa6;font-size:14px}@media(max-width:700px){.steps,.pot{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="band" id="how"><div class="in"><h2>You claim it yourself, from your own wallet</h2>
+<div class="steps"><div><h3>Paste an address</h3><p>We read your balances straight from the blockchain. Nothing is signed or sent.</p></div><div><h3>See what's there</h3><p>You get the amount, a value estimate and a test of whether the claim works right now.</p></div><div><h3>Claim directly</h3><p>You use the project's own contract. The tokens go from there to you, and never pass through us.</p></div></div>
+<div class="pots"><h3 style="margin:22px 0 12px">Everything we check</h3><input id="q" type="search" aria-label="Search projects" placeholder="Search projects or chains" style="width:100%;max-width:420px;min-height:48px;font:inherit;font-size:16px;padding:10px 14px;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);color-scheme:light"><div id="list"></div><button class="link" id="more" type="button"></button></div></div></section>
+
+<style>#treasuries{background:linear-gradient(115deg,#7a1b08,#c93a10 75%,#dd5a1c)}.two{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(28px,5vw,72px);align-items:start}.two ul{list-style:none;margin:0;padding:0}.two li{padding:16px 0;border-top:1px solid #ffffff66}.two li b{display:block;font-size:20px}#treasuries .btn{background:#fff;color:var(--ink);margin-top:24px}#treasuries p{margin-top:16px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="band" id="treasuries"><div class="in two"><div><h2>Running a treasury? We'll search your wallets</h2><p>Teams change, multisigs multiply and old positions get forgotten. Send us your public addresses and OrionScope will look for what was left behind.</p><p>OrionScope has helped recover over $50M in forgotten assets.</p><a class="btn" href="https://x.com/Orion_Scope" target="_blank" rel="noopener">Message @Orion_Scope on X</a><p>Or email <a href="mailto:hello@foundbyorion.com" style="color:inherit">hello@foundbyorion.com</a></p></div>
+<ul><li><b>You send public addresses</b>No keys, no signatures, no access.</li><li><b>We send a report</b>Each asset, where it sits, what it's worth and how to claim it.</li><li><b>You claim, then pay</b>A percentage of what you recover, agreed in writing before we start. Nothing recovered, nothing owed.</li></ul></div></section>
+
+<style>#safe{background:var(--night)}.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px clamp(28px,5vw,72px);margin-top:34px}.qa p{margin-top:8px}@media(max-width:700px){.qa{grid-template-columns:minmax(0,1fr)}}footer{border-top:1px solid var(--line);align-items:center;padding:34px max(5vw,16px);display:flex;flex-wrap:wrap;gap:8px 28px}</style>
+<section class="band" id="safe"><div class="in"><h2>Be suspicious. Here's how to check us</h2><div class="qa">
+<div><h3>What we will never ask for</h3><p>Your seed phrase, your private key, a payment before you claim, or tokens sent to any address "to unlock" funds. Anyone who asks for these is stealing, even if they use our name. Our only Telegram bot is @FoundByOrionBot, and it never messages you first.</p></div>
+<div><h3>Check the result without us</h3><p>Every result shows the contract holding the funds. Open it on Etherscan and compare the balance yourself.</p></div>
+<div><h3>What does it cost?</h3><p>Checking is free. If we found something for you, a 10% finder's fee is appreciated after you claim. It's your choice, and nothing is deducted automatically.</p><p>Already claimed and want to say thanks? This is our only payment address:</p><p><code style="overflow-wrap:anywhere;user-select:all">0x309B4a9a97155B47f076B0C4340dc60Fa334ADa7</code></p></div>
+<div><h3>What happens to my address?</h3><p>We don't store it. Your browser sends it to public blockchain nodes and the Blockscout explorer to read balances, and their operators can see the request.</p></div></div></div></section>
+</main><footer><b>Found by Orion, a service of OrionScope</b><a href="https://x.com/Orion_Scope" target="_blank" rel="noopener">@Orion_Scope on X</a><a href="mailto:hello@foundbyorion.com">hello@foundbyorion.com</a><a href="https://t.me/FoundByOrionBot" target="_blank" rel="noopener">@FoundByOrionBot on Telegram</a><span>Values are estimates, not offers or financial advice.</span></footer>
+<script src="ethers.js"></script>
+<script src="data/projects.js"></script>
+<script src="app.js"></script></body></html>
