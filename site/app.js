@@ -61,11 +61,11 @@ function valHit(v,E,add){const amt=fmt(v.eth)+' ETH',val=E?v.eth*E:null,b=[],num
  if(v.kind==='kiln'){if(v.test)add(val);const at=lnk('the Kiln contract',S+v.K+'#writeProxyContract'),vals=l=>l.map(x=>{const c=el('code',x);c.style.cssText='display:block;max-height:120px;overflow:auto;margin:8px 0';return c}),each=l=>l.length>1?`, once for each of these ${l.length} values:`:', with this value:';
   b.push(el('span',v.test?'Claim tested just now: it works':'The claim test did not pass, so this is not in the total. Message us before you try.','ok'),para(`${plural(v.n,'validator')} staked through Kiln, a service many wallets and apps use. `+(v.full?'They have exited, and the stake is waiting for you to ask for it.':'Rewards wait there until you ask for them.')),
    para(`The contract holds ${fmt(v.held)} ETH. `+(v.rate==null?'The amount shown is before commission.':`The amount shown is what is left after its ${fmt(v.rate*100)}% commission on rewards.`)));
-  if(v.ask.length){b.push(el('b','Do these in order. It matters.'),para(`Step 1. From this wallet, call `,el('code','requestValidatorsExit(bytes)'),' on ',at,each(v.ask)),...vals(v.ask),para(`This records the exit. If you skip it, the contract also takes ${v.rate==null?'commission':fmt(v.rate*100)+'%'} of the stake itself${v.rate==null?'':`, about ${fmt(32*v.rate)} ETH per validator`}. If you claim in an app instead, ask them about this first.`),para('Step 2. When step 1 has confirmed, call ',el('code',v.f+'(bytes)'),' on the same contract'+each(v.pks)),...vals(v.pks))}
+  if(v.ask.length){b.push(el('p',`Send the exit request first. Skip it and you lose ${v.rate==null?'commission on the whole stake':`about ${fmt(32*v.rate)} ETH more for each validator`}.`,'warn'),para(`Step 1. From this wallet, call `,el('code','requestValidatorsExit(bytes)'),' on ',at,each(v.ask)),...vals(v.ask),para(`This records the exit. If you skip it, the contract also takes ${v.rate==null?'commission':fmt(v.rate*100)+'%'} of the stake itself${v.rate==null?'':`, about ${fmt(32*v.rate)} ETH per validator`}. If you claim in an app instead, ask them about this first.`),para('Step 2. When step 1 has confirmed, call ',el('code',v.f+'(bytes)'),' on the same contract'+each(v.pks)),...vals(v.pks))}
   else b.push(para('First look for a claim or withdraw button in the app you staked with. Or from this wallet, call ',el('code',v.f+'(bytes)'),' on ',at,each(v.pks)),...vals(v.pks));
   return hit(v.full?'Kiln stake: exited, never withdrawn':'Kiln rewards: never withdrawn',amt,usd(val),b)}
  if(v.kind==='rocket'){add(val);if(v.dist>.0001)b.push(para(`${fmt(v.dist)} ETH in your fee distributor. Call `,el('code','distribute()'),' on ',lnk('your distributor contract',S+v.d),'.'));if(v.k)b.push(para(`${fmt(v.pool)} ETH across ${plural(v.k,'minipool')}, by the contracts' own maths. Use the Rocket Pool node software to distribute or close them.`));b.push(para('This is the node operator share only.'));return hit('Rocket Pool node: not distributed',amt,usd(val),b)}
- if(v.kind==='bls'){b.push(para((v.num?'No':'This wallet paid the deposit, but no')+' withdrawal address was ever set. Until one is set, the ETH cannot come out.'),nums(),para('If the validators are yours, use the original seed words, offline, with the official Ethereum staking tool to set a withdrawal address. Never type them into any website, ours included.'),v.num?'':para('Not in the total, because the wallet that paid is not always the owner.'));return hit(`${plural(v.n,'validator')} with no withdrawal address`,amt,usd(val),b)}
+ if(v.kind==='bls'){b.push(el('p','Never type your staking seed words into any website, ours included.','warn'),para((v.num?'No':'This wallet paid the deposit, but no')+' withdrawal address was ever set. Until one is set, the ETH cannot come out.'),nums(),para('If the validators are yours, use the original seed words, offline, with the official Ethereum staking tool to set a withdrawal address. Never type them into any website, ours included.'),v.num?'':para('Not in the total, because the wallet that paid is not always the owner.'));return hit(`${plural(v.n,'validator')} with no withdrawal address`,amt,usd(val),b)}
  const tos=()=>para('Paid to: ',...v.to.slice(0,4).flatMap((t,k)=>[k?', ':'',lnk(t,S+t)]),v.to.length>4?` and ${v.to.length-4} more.`:'.');
  if(v.kind==='pool'){b.push(para('This ETH sits in staking contracts that name this wallet as the owner. We could not test the claim, so it is not in the total. ',lnk('Message OrionScope',ORION),' and we will work out the steps.'),tos());return hit('Staking contract: ETH waiting',amt,usd(val),b)}
  if(v.kind==='away'){b.push(para('This wallet paid for these validators, but they pay out to another address. Check that address here too. Not in the total.'),tos(),nums());return hit(`${plural(v.n,'validator')} paying another address`,amt,usd(val),b)}
@@ -173,7 +173,7 @@ const fmt=n=>n===0?'0':n<.0001?'under 0.0001':Number(n).toLocaleString('en-US',n
 const usd=v=>v==null?'':v<1?'under $1':'$'+v.toLocaleString('en-US',{maximumFractionDigits:0});
 const timeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(Error('timeout')),ms))]);
 const S='https://etherscan.io/address/';
-const ORION='https://x.com/Orion_Scope';
+const ORION='https://x.com/Orion_Scope',PERSON='https://x.com/FoundbyOrion';
 
 out=$('out');
 // Project list
@@ -225,7 +225,7 @@ function render(R){
  const sw=R.swaps.map(({p,n,fee,test})=>{const got=p.rate==null?null:n*p.rate*(1-fee),pr=P[p.newToken.toLowerCase()],v=add(got!=null&&pr?got*pr:null),b=[];
    if(got!=null)b.push(para(`Swaps for ${fmt(got)} ${p.now}${fee?`, after a ${fmt(fee*100)}% late fee set by the contract`:''}.`));
    if(p.test)b.push(el('span',test?'Claim tested just now: it works':'The claim test did not pass. Do not send a transaction until you know why.','ok'));
-   if(p.to!==p.token)b.push(para('First approve only the exact amount of ',p.old,' on ',lnk('the token contract',S+p.token+'#writeContract'),'.'));
+   if(p.to!==p.token)b.push(el('p','Approve only the exact amount, never "unlimited".','warn'),para('First approve only the exact amount of ',p.old,' on ',lnk('the token contract',S+p.token+'#writeContract'),'.'));
    b.push(para(p.to!==p.token?'Then call ':'Call ',el('code',p.fn),' on ',lnk('the swap contract',S+p.to+'#writeContract'),". The project's own website may offer the same swap in one click."));
    return hit(`${p.name}: ${p.old} never swapped`,fmt(n)+' '+p.old,usd(v),b)});
  const br=(R.vals||[]).filter(v=>v.kind==='bridge').map(v=>brHit(v,P,add)),ap=(R.vals||[]).filter(v=>v.kind==='app'||v.kind==='lido').map(v=>appHit(v,P,add)),va=(R.vals||[]).filter(v=>!['app','lido','bridge'].includes(v.kind)).map(v=>valHit(v,E,add));
@@ -241,12 +241,14 @@ function render(R){
  block('Ethereum validators','Staked ETH and rewards.',va);
  block('Swaps you never finished','Old tokens that can still become new ones.',sw);
  block('Sitting on other chains','Balances on networks you may have stopped using.',ch);
+ if('scam'in R&&!R.many)out.append(shield(R.scam));
+ if(n&&!R.many&&!R.example){const p=el('section');p.className='person';p.append(el('h4','Not sure? Claim it with a person'),para('Someone from our team will go through it with you, step by step. You keep control of your wallet the whole time, and we never ask for your seed phrase.'),lnk('Talk to a person',PERSON));out.append(p)}
  if(!R.many)fee(R);
  if(R.missed.length)out.append(para('Not checked this time: '+R.missed.join(', ')+'. Try again later for a full result.'));
  return{total,claimable,n};
 }
 
-async function scan(eth,a){const missed=[];
+async function scan(eth,a,lite){const missed=[],guard=lite?null:timeout(scams(a),30000).catch(()=>null);
   const [price,vals,index,swaps,chains]=await Promise.all([prices(),
    (dep=>{dep.catch(()=>{});const known=new Set();let kp;return Promise.all([['Kiln',()=>kp=kiln(eth,a,dep,known)],['Rocket Pool nodes',()=>rocket(eth,a)],['Ethereum validators',()=>solo(eth,a,dep,known,kp)],['Lido',()=>lido(eth,a)],['well-known apps',()=>apps(eth,a)],['Arbitrum bridge',()=>arbBridge(eth,a)],['Optimism bridge',()=>opBridge(eth,a,'Optimism','explorer.optimism.io','0xbEb5Fc579115071764c7423A4f12eDde41f106Ed','optimism')],['Base bridge',()=>opBridge(eth,a,'Base','base.blockscout.com','0x49048044D57e1C92A77f79988d21Fa8fAF74E97e','base')],['Scroll bridge',()=>scrollBridge(eth,a)],...['base','optimism','arbitrum-one'].map(c=>['apps on '+SCAN[c][0],()=>appsOn(c,a)])].map(async([n,f])=>{try{return await timeout(f().catch(async()=>{await new Promise(z=>setTimeout(z,1200));return f()}),45000)}catch{missed.push(n);return null}})).then(l=>l.flat().filter(v=>{if(v?.bad)missed.push(v.bad);return v&&!v.bad}))})(deposits(a)),
    lookup(a).catch(()=>{missed.push('the old-contract index');return[]}).then(l=>Promise.all(l.map(async h=>{const f=h.p[3];if(!f)return h;
@@ -259,7 +261,31 @@ async function scan(eth,a){const missed=[];
      return{p,n:Number(raw)/1e18,fee,test}}catch{missed.push(p.old);return null}})).then(l=>l.filter(Boolean)),
    Promise.all(CHAINS.map(async([chain,n,coin,pid,w])=>{const pv=node(n);try{await timeout(pv._detectNetwork(),9000);const[b,x]=await Promise.all([timeout(pv.getBalance(a),12000),w?timeout(new ethers.Contract(w,['function balanceOf(address) view returns(uint256)'],pv).balanceOf(a),12000):0n]);
       const r=[];if(b>2n*10n**14n)r.push({chain,coin,id:pid,n:Number(b)/1e18});if(x>2n*10n**14n)r.push({chain,coin:'WETH',id:'ethereum',n:Number(x)/1e18});return r}catch{missed.push(chain);return[]}finally{pv.destroy()}})).then(l=>l.flat())]);
-  return{price,vals,index,swaps,chains,missed}}
+  return{price,vals,index,swaps,chains,missed,...(lite?{}:{scam:await guard})}}
+// Scammers send fake transfers from addresses made to look like ones you use, hoping you copy the wrong one
+const alike=(x,y)=>{x=x.slice(2).toLowerCase();y=y.slice(2).toLowerCase();if(x===y)return false;let p=0,q=0;while(x[p]===y[p])p++;while(x[39-q]===y[39-q])q++;return p>=3&&q>=3&&p+q>=7};
+// Hidden characters, and letters from other alphabets that pass for ours
+const ODD=/[\u0300-\u052f\u0c80-\u0cff\u1200-\u167f\u1780-\u17ff\u1d00-\u1dbf\u200b-\u200f\u2060-\u214f\u2c80-\u2cff\ua4d0-\ua4ff\ufe00-\ufe0f\ufeff]/;
+async function scams(a){const get=async(p,n)=>{let q='',o=[];for(let i=0;i<n;i++){const j=await getJ(`${SCOUT}/v2/addresses/${a}/${p}${q&&(p.includes('?')?'&':'?')+q}`);o.push(...j.items||[]);if(!j.next_page_params)break;q=new URLSearchParams(j.next_page_params).toString()}return o};
+ const[tx,tk]=await Promise.all([get('transactions',3),get('token-transfers?type=ERC-20',4)]),real=new Map(),sent=new Map(),odd=new Map(),put=(m,k,d)=>{if(k&&k!==a&&!m.has(k))m.set(k,d)};
+ for(const t of tx){const v=+t.value/1e18,me=t.from?.hash===a,o=me?t.to?.hash:t.from?.hash;if(me&&v>0){put(sent,o,t.timestamp);put(real,o,t.timestamp)}else if(!me)put(v>=.0005?real:odd,o,t.timestamp)}
+ let fakes=0;for(const t of tk){const out=t.from?.hash===a,o=out?t.to?.hash:t.from?.hash,worth=(+t.token?.exchange_rate||0)*(+(t.total?.value||0)/10**(+t.total?.decimals||0)),sy=t.token?.symbol||'';
+  if(!+t.token?.exchange_rate&&(ODD.test(sy)||/^(ETH|USDC|USDT|DAI|WETH|WBTC)$/i.test(sy)))fakes++;
+  // Real money can't leave without the owner's say, so only transfers worth nothing can be faked
+  if(worth>=1){put(real,o,t.timestamp);if(out)put(sent,o,t.timestamp)}else put(odd,o,t.timestamp)}
+ const pairs=[],bad=[];for(const[f,d]of odd)if(!real.has(f))for(const g of real.keys())if(alike(f,g)){pairs.push({fake:f,real:g,d});break}
+ const S=[...sent.keys()];S.forEach((x,i)=>S.slice(i+1).forEach(y=>{if(alike(x,y))bad.push([x,y])}));
+ return{pairs:pairs.sort((x,y)=>x.d<y.d?1:-1),bad,fakes,seen:tx.length+tk.length}}
+const split=(x,y)=>{let p=2,q=0;while(x[p]?.toLowerCase()===y[p]?.toLowerCase()&&p<42)p++;while(x[41-q]?.toLowerCase()===y[41-q]?.toLowerCase()&&q<40)q++;return[x.slice(0,p),x.slice(p,42-q),x.slice(42-q)]};
+const pair=(x,y)=>{const c=el('code'),[p,m,q]=split(x,y);c.append(p,el('mark',m),q);return c};
+function shield(s){const o=el('section');o.className='shield';if(!s){o.append(el('h4','Scam check'),para("We couldn't read this wallet's history just now, so the scam check didn't run."));return o}
+ const n=s.pairs.length;o.append(el('h4',s.bad.length?'Look at this first':n?`${n} look-alike ${n===1?'address':'addresses'} in this wallet's history`:'Scam check: no look-alike addresses found'));
+ for(const[x,y]of s.bad.slice(0,3))o.append(el('p','This wallet has sent money to two addresses that look almost the same. One may belong to a scammer. Check both before you send again.','warn'),para(pair(x,y)),para(pair(y,x)));
+ if(n){o.append(para('Someone is putting fake transfers in your history, from addresses made to look like ones you really use. They hope you copy theirs by mistake. Never copy an address from your history. Copy it from the wallet itself, and check the middle.'));
+  for(const p of s.pairs.slice(0,3))o.append(para('Real: ',pair(p.real,p.fake)),para('Fake: ',pair(p.fake,p.real)));if(n>3)o.append(para(`And ${n-3} more.`))}
+ if(s.fakes)o.append(para(`${plural(s.fakes,'transfer')} of tokens that look like fakes of well-known coins. Treat them as worthless. Don't try to swap them or visit any site they name.`));
+ if(!n&&!s.bad.length)o.append(para(s.seen?`We read the last ${s.seen} transfers on Ethereum. That is a good sign, not a guarantee.`:'This wallet has no transfers on Ethereum yet.'));
+ return o}
 // Many wallets at once
 const parse=v=>[...new Set((v.match(/0x[0-9a-f]{40}(?![0-9a-f])|[^\s,;]+\.eth\b/gi)||[]).map(x=>x.toLowerCase()))];
 async function checkMany(list){const id=++run,here=()=>id===run,L=list.slice(0,50);$('go').disabled=true;const eth=node('ethereum',1),rows=[];let done=0;const root=$('out'),bar=el('p',`Checking ${L.length} wallets. This takes a few minutes. Keep this page open.`);root.replaceChildren(bar);
@@ -267,7 +293,7 @@ async function checkMany(list){const id=++run,here=()=>id===run,L=list.slice(0,5
   const s=el('section');s.append(...hits.map(x=>{const d=hit(x.label,plural(x.n,'result'),usd(x.total),[x.box]);d.classList.add('wal');return d}));root.append(s);
   if(end){const no=rows.filter(x=>!x.n&&!x.err&&!x.missed.length).length,part=rows.filter(x=>x.missed.length),bad=rows.filter(x=>x.err);if(no)root.append(para(`${plural(no,'wallet')} with nothing found.`));if(part.length)root.append(para(`${plural(part.length,'wallet')} could not be checked in full, because a data source was busy: ${part.map(x=>x.label).join(', ')}. Check those again on their own.`));if(bad.length)root.append(para('Could not check: '+bad.map(x=>x.label).join(', ')));if(list.length>50)root.append(para(`We checked the first 50 of ${list.length}. Paste the rest next.`));
    const b=el('button','Download as a spreadsheet','btn');b.type='button';b.onclick=()=>{const c=x=>'"'+String(x).replace(/"/g,'""').replace(/^([=+@-])/,"'$1")+'"',u=URL.createObjectURL(new Blob([[['Wallet','Address','What','Amount and value','Wallet total USD','Not checked'],...rows.flatMap(x=>(x.items.length?x.items:[['','']]).map(i=>[x.label,x.a||'',i[0],i[1],x.total.toFixed(2),x.missed.join('; ')]))].map(r=>r.map(c).join(',')).join('\n')],{type:'text/csv'})),l=el('a');l.href=u;l.download='found-by-orion.csv';l.click();setTimeout(()=>URL.revokeObjectURL(u),5000)};root.append(b);out=root;fee({})}};
- const q=[...L];await Promise.all([0,1].map(async()=>{while(q.length&&here()){const v=q.shift(),row={label:v.startsWith('0x')?v.slice(0,8)+'…'+v.slice(-6):v,total:0,claimable:0,n:0,items:[],missed:[]};try{row.a=v.startsWith('0x')?ethers.getAddress(v):await timeout(eth.resolveName(v),15000);if(!row.a)throw Error('name');const R=await scan(eth,row.a);R.many=true;row.missed=R.missed;row.box=el('div');const keep=out;out=row.box;Object.assign(row,render(R));out=keep;row.items=[...row.box.querySelectorAll('summary')].map(x=>[...x.children].map(c=>c.textContent))}catch{row.err=true}rows.push(row);done++;show(false)}}));
+ const q=[...L];await Promise.all([0,1].map(async()=>{while(q.length&&here()){const v=q.shift(),row={label:v.startsWith('0x')?v.slice(0,8)+'…'+v.slice(-6):v,total:0,claimable:0,n:0,items:[],missed:[]};try{row.a=v.startsWith('0x')?ethers.getAddress(v):await timeout(eth.resolveName(v),15000);if(!row.a)throw Error('name');const R=await scan(eth,row.a,true);R.many=true;row.missed=R.missed;row.box=el('div');const keep=out;out=row.box;Object.assign(row,render(R));out=keep;row.items=[...row.box.querySelectorAll('summary')].map(x=>[...x.children].map(c=>c.textContent))}catch{row.err=true}rows.push(row);done++;show(false)}}));
  show(true);if(here())$('go').disabled=false}
 let run=0;
 async function check(v){const id=++run,here=()=>id===run,say=t=>{if(here())out.replaceChildren(el('p',t))};say('Looking…');$('go').disabled=true;
@@ -288,7 +314,7 @@ const start=v=>{const l=parse(v);out=$('out');return l.length>1?checkMany(l):che
 $('f').addEventListener('submit',e=>{e.preventDefault();start($('addr').value)});
 // A one-line box drops line breaks, so keep pasted lists apart
 $('addr').addEventListener('paste',e=>{const t=e.clipboardData?.getData('text')||'';if(/\n/.test(t.trim())){e.preventDefault();$('addr').value=t.trim().split(/\s+/).join(' ')}});
-self.Orion={scan,render,node,setOut:x=>{out=x},timeout};
+self.Orion={scan,render,scams,node,setOut:x=>{out=x},timeout};
 $('eg').addEventListener('click',()=>{run++;out=$('out');$('go').disabled=false;const g=n=>PROJ.find(p=>p[0]===n);
  render({example:true,missed:[],price:{ethereum:1600,[SWAPS[0].newToken.toLowerCase()]:.07},index:[{p:g('EtherDelta v2'),eth:1.42,toks:[],live:'no'},{p:g('Token.Store'),eth:.31,toks:[],live:'no'}].filter(h=>h.p),swaps:[{p:{...SWAPS[0],test:false},n:12500,fee:0}],chains:[{chain:'Base',coin:'ETH',id:'ethereum',n:.12}]})});
 // Links like foundbyorion.com/#0x… open with that wallet. The part after # is never sent to a server.

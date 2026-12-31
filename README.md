@@ -2,7 +2,7 @@
 
 # Found by Orion
 
-Paste a wallet address and see the crypto it left behind: old contracts, stopped validators, bridge withdrawals nobody finished.
+Paste a wallet address and see the crypto it left behind, then get it back safely.
 
 **[foundbyorion.com](https://foundbyorion.com)** · [Telegram bot](https://t.me/FoundByOrionBot) · [@FoundbyOrion on X](https://x.com/FoundbyOrion)
 
@@ -14,6 +14,12 @@ Paste a wallet address and see the crypto it left behind: old contracts, stopped
 - **Balances on 11 other chains** you may have stopped using
 
 You can check up to 50 wallets at once and download the results.
+
+## What it does that a checker doesn't
+
+- **Looks for scammers.** It reads the wallet's recent Ethereum history for address poisoning: fake transfers from addresses made to look like ones you use. It shows the real and fake address side by side.
+- **Warns before a costly step.** Some claims lose money if done in the wrong order. Skipping the exit request on a Kiln stake can cost about 2.56 ETH for each validator.
+- **Puts you in touch with a person** if you'd rather not claim alone.
 
 ## How it stays safe
 
