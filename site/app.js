@@ -131,9 +131,9 @@ async function lido(eth,a){const c=new ethers.Contract(LIDO,['function getWithdr
  return{kind:'lido',n:ids.length,eth:Number([...e].reduce((x,y)=>x+y,0n))/1e18,test,since:new Date(Number(all.map((id,i)=>[id,st[i].t]).filter(x=>ids.includes(x[0])).reduce((m,x)=>x[1]<m?x[1]:m,9999999999n))*1000).getFullYear()}}
 const SCAN={base:['Base','https://basescan.org/address/'],optimism:['Optimism','https://optimistic.etherscan.io/address/'],'arbitrum-one':['Arbitrum One','https://arbiscan.io/address/']};
 function appHit(v,P,add){const b=[],bad='The claim test did not pass, so this is not in the total. It may be backing a loan, need extra steps, or be paused.',ok='Claim tested just now: it works';
- if(v.kind==='lido'){const val=P.ethereum?v.eth*P.ethereum:null;if(v.test)add(val);b.push(el('span',v.test?ok:bad,'ok'),para(`${plural(v.n,'withdrawal')} from Lido finished and never collected, the oldest from ${v.since}. The ETH stays with Lido until this wallet claims it.`),para('Claim on ',lnk("Lido's own claim page",'https://stake.lido.fi/withdrawals/claim'),' with this wallet connected.'));return hit('Lido: withdrawal never collected',fmt(v.eth)+' ETH',usd(val),b)}
+ if(v.kind==='lido'){const val=P.ethereum?v.eth*P.ethereum:null;if(v.test)add(val);b.push(el('span',v.test?ok:bad,'ok'),para(`${plural(v.n,'withdrawal')} from Lido finished and never collected, the oldest from ${v.since}. The ETH stays with Lido until this wallet claims it.`),where(LIDO),...official(UI['Lido withdrawals']));return hit('Lido: withdrawal never collected',fmt(v.eth)+' ETH',usd(val),b)}
  const pr=P[v.p.toLowerCase()],val=pr?v.amt*pr:null,sc=v.chain?SCAN[v.chain]:null;if(v.test)add(val);
- b.push(el('span',v.test?ok:bad,'ok'),para("The easiest way is the project's own website, with this wallet connected."),para('Or call ',el('code',v.f),' on ',lnk('the contract',(sc?sc[1]:S)+v.to+'#writeContract'),v.args.length?', with:':'.'),...v.args.map(x=>{const c=el('code',Array.isArray(x)?'[]':String(x));c.style.display='block';return c}));
+ const u=UI[v.n.split(':')[0]],base=sc?sc[1]:S;b.push(el('span',v.test?ok:bad,'ok'),where(v.to,base,'Contract to use'),...(u&&!(v.n.startsWith('Aave v1')||/old/.test(v.n)||/Maker/.test(v.n))?[...official(u),el('p','Or straight from the contract:')]:[]),el('h5','On '+(SITEN[base]||'Etherscan')),ol([li('Open ',lnk('the contract',base+v.to+'#writeContract'),', press "Contract", "Write Contract" (or "Write as Proxy"), then "Connect to Web3".'),li('Open ',el('code',v.f.split('(')[0]),v.args.length?' and fill in, in this order:':'. There is nothing to fill in.',...(v.args.length?[(()=>{const u=el('ul');u.append(...v.args.map(x=>{const t=Array.isArray(x)?'[]':String(x);return li(el('code',t),copy(t))}));return u})()]:[])),li('Press "Write", check your wallet shows 0 ETH going out plus the network fee, and confirm.')]));
  return hit(v.n+(sc?` on ${sc[0]}`:''),fmt(v.amt)+' '+v.s,usd(val),b)}
 // Bridge withdrawals: started on another chain, never finished on Ethereum. Always confirmed on the Ethereum side.
 const BR=[['Arbitrum bridge','Unclaimed withdrawals'],['Optimism bridge','Unclaimed withdrawals'],['Base bridge','Unclaimed withdrawals'],['Scroll bridge','Unclaimed withdrawals']];
@@ -178,10 +178,21 @@ const ORION='https://x.com/Orion_Scope',PERSON='https://x.com/FoundbyOrion';
 out=$('out');
 // Project list
 $('np').textContent=STATS.projects+SWAPS.length+VAL.length+APPN.length+BR.length;$('nc').textContent=CHAINS.length+1;
-const ALL=[...SWAPS.map(p=>[p.name,p.old+' to '+p.now+' swap']),...APPN.map(n=>[n,'Read live']),...VAL,...BR,...CHAINS.map(c=>[c[0],'Chain balances']),...PROJ.filter(p=>p[6]).map(p=>[p[0],CAT[p[2]]||'Old contract'])];
+const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const PORTAL={'Arbitrum bridge':'0x0B9857ae2D4A3DBe74ffE1d7DF045bb7F96E4840','Optimism bridge':'0xbEb5Fc579115071764c7423A4f12eDde41f106Ed','Base bridge':'0x49048044D57e1C92A77f79988d21Fa8fAF74E97e','Scroll bridge':'0x6774Bcbd5ceCeF1336b5300fb5186a12DDD8b367'};
+const ALL=[...SWAPS.map(p=>[p.name+' '+p.old,p.old+' to '+p.now+' swap',()=>[where(p.token,S,p.old+' token contract'),...(p.to!==p.token?[where(p.to,S,'Swap contract')]:[]),...swapGuide(p)]]),
+ ...APPN.map(n=>[n,'Read live',()=>{if(n==='Lido withdrawals')return[where(LIDO),...official(UI[n])];const L=APPS.filter(p=>p.n.split(':')[0]===n),u=UI[n];return[...L.map(p=>where(p.to||p.c,S,p.n.includes(':')?p.n.split(':')[1].trim().replace(/^./,x=>x.toUpperCase()):'Contract')),...(u&&n!=='Maker'?official(u):[]),para((u&&n!=='Maker'?'Or check':'Check')+' your wallet at the top of this page. If something is waiting, you get the exact numbers to enter on Etherscan, tested for your wallet.')]}]),
+ ...VAL.map(v=>[...v,()=>[...(v[0]==='Kiln staking'?KILNS.map((k,i)=>where(ethers.getAddress(k),S,'Kiln contract '+(i+1))):[]),para('The steps depend on your validators. Check your wallet at the top of this page and we list every step, with the values to enter.')]]),
+ ...BR.map(v=>[...v,()=>[where(PORTAL[v[0]],S,'Bridge contract on Ethereum'),...official(UI[v[0]])]]),
+ ...CHAINS.map(c=>[c[0],'Chain balances',()=>[para(`Money here is already in your wallet, so there is no contract and nothing to claim. Open your wallet, switch the network to ${c[0]}, and you can send it or bridge it.`)]]),
+ ...PROJ.filter(p=>p[6]).map(p=>[p[0],CAT[p[2]]||'Old contract',()=>[where(ethers.getAddress(p[1].toLowerCase()),S,p[7]&&p[7].some(x=>x[0][0]==='@')?'Old token contract':undefined),el('h4','How to claim'),...guide(p[0],ethers.getAddress(p[1].toLowerCase()),p[7],{},S,p[8],p[9])],p[1].toLowerCase()])];
+let infoP;const info=()=>infoP||=new Promise(ok=>{if(self.INFO)return ok(self.INFO);const x=el('script');x.src='data/info.js?v=13';x.onload=()=>ok(self.INFO||{});x.onerror=()=>{infoP=null;ok({})};document.head.append(x)});
+async function openProject(a){const d=$('proj'),b=$('projb');b.replaceChildren(el('h3',a[0]),el('p',a[1],'sub'),...a[2]());d.showModal();d.scrollTop=0;if(a[3]){const i=(await info())[a[3]];if(i&&b.firstChild?.textContent===a[0]){const x=[];if(i[0])x.push(el('p',i[0]));if(i[2]>=.01)x.push(el('p',`At the last scan it still held about ${fmt(i[2])} ETH${i[3]?` for ${i[3].toLocaleString('en-US')} ${i[3]===1?'wallet':'wallets'}`:''}.`,'sub'));b.children[1].after(...x)}}}
+$('projx').addEventListener('click',()=>$('proj').close());$('proj').addEventListener('click',e=>{if(e.target===$('proj'))$('proj').close()});
+$('projc').addEventListener('click',()=>{$('proj').close();$('addr').focus();$('addr').scrollIntoView({block:'center'})});
 let full=false;
 const list=()=>{const q=$('q').value.trim().toLowerCase(),m=ALL.filter(a=>!q||a.join(' ').toLowerCase().includes(q)),v=full||q?m:m.slice(0,24);
- $('list').replaceChildren(...v.map(a=>{const d=el('div',a[0]);d.append(el('span',a[1]));return d}));if(!m.length)$('list').append(el('p','No match. Message us and we will look into it.'));
+ $('list').replaceChildren(...v.map(a=>{const d=el('button',a[0]);d.type='button';d.append(el('span',a[1]));d.addEventListener('click',()=>openProject(a));return d}));if(!m.length)$('list').append(el('p','No match. Message us and we will look into it.'));
  $('more').hidden=q||full;$('more').textContent=`Show all ${ALL.length}`};
 $('q').addEventListener('input',list);$('more').addEventListener('click',()=>{full=true;list()});list();
 
@@ -206,27 +217,49 @@ const no=e=>{if(e?.code==='CALL_EXCEPTION')return false;throw e};
 
 function hit(title,amount,value,body){const d=el('details',null,'hit'),s=el('summary');s.append(el('span',title),el('span',amount+(value?' · '+value:'')));const b=el('div');b.append(...body);d.append(s,b);return d}
 const para=(...x)=>{const p=el('p');p.append(...x);return p};
+const copy=(t,l='Copy')=>{const b=el('button',l,'cp');b.type='button';b.onclick=()=>navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied';setTimeout(()=>{b.textContent=l},1500)},()=>{b.textContent='Select it to copy'});return b};
+// The contract that holds the money, written out in full
+const where=(a,base=S,label='Contract holding the money')=>{const p=el('p',null,'addr');p.append(el('b',label),el('code',a),copy(a),lnk('Open on '+(SITEN[base]||'Etherscan'),base+a));return p};
+const SITEN={'https://basescan.org/address/':'BaseScan','https://optimistic.etherscan.io/address/':'Optimistic Etherscan','https://arbiscan.io/address/':'Arbiscan'};
+// Projects whose own page still does the claim. Everything else goes through Etherscan.
+const UI={'ENS Old Registrar':['https://reclaim.ens.domains','ENS deposit page','Press Prepare next to the name, then approve in your wallet. Only the wallet that made the bid in 2017 can do it.'],'Lido withdrawals':['https://stake.lido.fi/withdrawals/claim','Lido claim page','Pick the finished withdrawals and press Claim.'],'Blur bidding pool':['https://blur.io','Blur','Open your wallet menu, find the bidding pool balance and withdraw it.'],'CryptoPunks market':['https://cryptopunks.app','CryptoPunks','Open your account page and withdraw the ETH waiting there.'],'Zora creator rewards':['https://zora.co','Zora','Open your profile and withdraw your rewards.'],'0xSplits':['https://app.splits.org','Splits','Open your account and withdraw your balance.'],'Liquity':['https://www.liquity.org/frontend-v1','Liquity list of websites','Pick a website from the list and open the part named in the result.'],'Curve':['https://www.curve.finance','Curve','Open the CRV locker or fee claim page.'],'Balancer':['https://balancer.fi/vebal','Balancer veBAL page','Find your expired lock and withdraw it.'],'Yearn':['https://veyfi.yearn.fi','Yearn veYFI page','Find your expired lock and withdraw it.'],'Pendle':['https://app.pendle.finance/vependle/overview','Pendle vePENDLE page','Find your expired lock and withdraw it.'],'Convex':['https://curve.convexfinance.com/lock-cvx','Convex lock page','Withdraw your expired lock.'],'Ethena':['https://app.ethena.fi','Ethena','Find the finished unstake and claim it.'],'Aave':['https://app.aave.com/staking','Aave staking page','Claim the rewards shown for your wallet.'],'Arbitrum bridge':['https://bridge.arbitrum.io','Arbitrum bridge','Open your transaction history and press Claim.'],'Optimism bridge':['https://superbridge.app','Superbridge','Open your activity. It takes two steps, prove then finalize, about a week apart.'],'Base bridge':['https://superbridge.app','Superbridge','Open your activity. It takes two steps, prove then finalize, about a week apart.'],'Scroll bridge':['https://scroll.io/bridge','Scroll bridge','Open your transaction history and press Claim.'],'Maker':['https://upgrademkrtosky.sky.money','Sky upgrade page','Choose how much MKR to turn into SKY and confirm.'],'Polygon':['https://portal.polygon.technology','Polygon Portal','Choose the MATIC to POL upgrade and confirm.']};
+const li=(...x)=>{const e=el('li');e.append(...x);return e},ol=l=>{const e=el('ol',null,'steps1');e.append(...l);return e};
+const official=u=>[el('h5','On the official website'),ol([li('Open ',lnk(u[1],u[0]),'. The address must be ',el('code',u[0].replace('https://','').split('/')[0]),'.'),li('Connect the wallet that owns the money.'),li(u[2]),li('Read what your wallet shows before you confirm. It should not ask you to send any ETH, only the small network fee.')])];
+// One plain instruction for each thing the contract asks for
+const NEEDS={A:['the amount, in the smallest unit',v=>v.raw],S:['your balance, in the smallest unit',v=>v.sh],Z:['the token. All zeros means ETH',()=>'0x0000000000000000000000000000000000000000'],H:['your own wallet address',v=>v.me],1:['true, or 1',()=>null]};
+function onScan(first,steps,v={},base=S){const l=[],name=SITEN[base]||'Etherscan',host=base.replace('https://','').split('/')[0];let at=null,conn=false;
+ for(let st of steps){let to=first;if(st[0][0]==='!'){l.push(li(`Wait ${st[0].slice(1)} days. The contract has a waiting period. Then come back for the last step.`));continue}
+  if(st[0][0]==='@'){to=st[0].slice(1);st=st.slice(1)}
+  if(to!==at){l.push(li('Open ',lnk('the '+(to===first?'contract':'second contract')+' on '+name,base+to+'#writeContract'),'. Check that the website is ',el('code',host),' and the contract is ',el('code',to),'.'));at=to}
+  if(!conn){l.push(li('Press "Contract", then "Write Contract", then "Connect to Web3". Connect the wallet that owns the money.'));conn=true}
+  const e=li('Open ',el('code',st[0].split('(')[0]),st.length>1?' and fill in:':'. There is nothing to fill in.');
+  if(st.length>1){const u=el('ul');st.slice(1).forEach(x=>{const n=NEEDS[x],val=n?n[1](v):x,i=li();if(n){i.append(n[0]+': ');if(val!=null&&val!=='')i.append(el('code',String(val)),copy(String(val)));else if(x==='A'||x==='S')i.append('check your wallet at the top of this page and we fill in the exact number for you')}else if(/^0x/.test(x))i.append('the address of the second contract: ',el('code',x),copy(x));else i.append(x);u.append(i)});e.append(u)}
+  l.push(e);l.push(li('Press "Write". Your wallet should show 0 ETH going out, plus the network fee. Confirm it.'))}
+ l.push(li('When it confirms, the money is in your wallet.'));return[el('h5','On '+name),ol(l)]}
+const byHand=()=>[para('This one needs a step made just for your wallet, so there is no simple button for it. ',lnk('Message us',PERSON),' and a person will send you the exact steps. It is free to ask.')];
+function guide(name,c,steps,v,base,second,nv){const u=UI[name],o=[];if(u)o.push(...official(u));if(steps){if(u)o.push(el('p','Or straight from the contract:'));o.push(...onScan(c,steps,v,base));if(second)o.push(para('If you also hold tokens of this project, ',el('code',second),' sells them and pays everything out in one go.'));if(nv)o.push(para('If Etherscan shows no "Write Contract" button here, ',lnk('message us',PERSON),' and we will help you do it another way.'))}else if(!u)o.push(...byHand());return o}
 function block(title,note,hits){if(!hits.length)return;const s=el('section');s.append(el('h4',title),para(note),...hits);out.append(s)}
 
 let claimable=0;
 function fee(R){if(R.example||!PAY.address||claimable<1)return;const d=el('div',null,'fee'),c=el('button','Copy address','btn');c.type='button';c.onclick=()=>navigator.clipboard.writeText(PAY.address).then(()=>c.textContent='Copied',()=>c.textContent='Select and copy it');
  d.append(el('h4','Did we help you find this?'),para(`Claim first. Once the money is in your wallet, a 10% finder's fee would be very much appreciated. That is about ${usd(claimable*FEE)} if you claim everything above.`),el('code',(PAY.name?PAY.name+'  ':'')+PAY.address),c,para("It's your choice. Nothing is taken automatically, and we will never ask you to pay before you claim."));out.append(d)}
+const swapGuide=(p,raw)=>{const q=raw==null?'':String(raw),amt=()=>q?[' ',el('code',q),copy(q)]:[' your '+p.old+' balance, in the smallest unit'],o=[],u=UI[p.name],par=p.fn.slice(p.fn.indexOf('(')+1,-1).split(',').filter(Boolean),l=[];if(u)o.push(...official(u),el('p','Or straight from the contract:'));
+ if(p.to!==p.token)l.push(li('Open ',lnk('the '+p.old+' token on Etherscan',S+p.token+'#writeContract'),', press "Contract", "Write Contract", then "Connect to Web3".'),li('Open ',el('code','approve'),'. Spender: ',el('code',p.to),copy(p.to),'. Amount:',...amt(),'. Press "Write" and confirm.'));
+ l.push(li('Open ',lnk('the swap contract on Etherscan',S+p.to+'#writeContract'),' and connect the same wallet.'),li('Open ',el('code',p.fn.split('(')[0]),...(par.length?['. Fill in:',...par.flatMap((t,i)=>[i?', then':'',...(t==='address'?[' your own wallet address']:amt())])]:['. There is nothing to fill in']),'. Press "Write" and confirm.'),li('The new '+p.now+' arrives in the same wallet.'));o.push(el('h5','On Etherscan'),ol(l));return o};
 function render(R){
  out.replaceChildren();const P=R.price,E=P.ethereum;let total=0,priced=true,claim=0;
  const add=v=>{if(v==null)priced=false;else total+=v;return v};
  const old=R.index.map(h=>{let v=0,ok=true;if(h.eth>0){if(E)v+=h.eth*E;else ok=false}for(const[s,n]of h.toks){const p=P[TOKID[s]];if(p)v+=n*p;else ok=false}
   const amt=[h.eth>0?fmt(h.eth)+' ETH':'',...h.toks.map(t=>fmt(t[1])+' '+t[0])].filter(Boolean).join(' + ');return{h,amt,v:add(ok?v:null)}}).sort((a,b)=>(b.v??b.h.eth)-(a.v??a.h.eth)).map(({h,amt,v})=>{const b=[];
    b.push(el('span',h.live==='yes'?'Balance re-checked live just now':`From our index, last scanned ${h.p[5]||'in 2026'}. Confirm before you claim.`,'ok'));
-   if(h.claim)b.push(para('Claim test passed: calling ',el('code',h.p[4]),' from this wallet works right now.'));
-   b.push(para('Held by ',lnk('this contract on Etherscan',S+h.p[1]+'#code'),'. ',el('code',h.p[1])));
-   if(h.p[4])b.push(para('To claim, connect your own wallet on Etherscan, open Write Contract and use ',el('code',h.p[4]),h.p[4].includes('uint256')&&h.raw?'. Enter this exact amount: ':'.',h.p[4].includes('uint256')&&h.raw?el('code',String(h.raw)):''));
-   else b.push(para('This one needs specific steps. ',lnk('Message OrionScope',ORION),' and we will send them.'));
+   if(h.claim)b.push(el('p',h.paid?'Claim played through just now without sending anything: the money reaches this wallet.':'Claim tested for this wallet just now: it works.','ok'));
+   b.push(where(h.p[1],S,h.p[7]&&h.p[7].some(x=>x[0][0]==='@')?'Old token contract':undefined),...guide(h.p[0],h.p[1],h.p[7],{raw:h.raw,sh:h.sh,me:R.me},S,h.p[8],h.p[9]));
    return hit(h.p[0],amt,usd(v),b)});
- const sw=R.swaps.map(({p,n,fee,test})=>{const got=p.rate==null?null:n*p.rate*(1-fee),pr=P[p.newToken.toLowerCase()],v=add(got!=null&&pr?got*pr:null),b=[];
+ const sw=R.swaps.map(({p,n,fee,test,raw})=>{const got=p.rate==null?null:n*p.rate*(1-fee),pr=P[p.newToken.toLowerCase()],v=add(got!=null&&pr?got*pr:null),b=[];
    if(got!=null)b.push(para(`Swaps for ${fmt(got)} ${p.now}${fee?`, after a ${fmt(fee*100)}% late fee set by the contract`:''}.`));
    if(p.test)b.push(el('span',test?'Claim tested just now: it works':'The claim test did not pass. Do not send a transaction until you know why.','ok'));
-   if(p.to!==p.token)b.push(el('p','Approve only the exact amount, never "unlimited".','warn'),para('First approve only the exact amount of ',p.old,' on ',lnk('the token contract',S+p.token+'#writeContract'),'.'));
-   b.push(para(p.to!==p.token?'Then call ':'Call ',el('code',p.fn),' on ',lnk('the swap contract',S+p.to+'#writeContract'),". The project's own website may offer the same swap in one click."));
+   if(p.to!==p.token)b.push(el('p','Approve only the exact amount, never "unlimited".','warn'));
+   b.push(where(p.to,S,'Swap contract'),...swapGuide(p,raw));
    return hit(`${p.name}: ${p.old} never swapped`,fmt(n)+' '+p.old,usd(v),b)});
  const br=(R.vals||[]).filter(v=>v.kind==='bridge').map(v=>brHit(v,P,add)),ap=(R.vals||[]).filter(v=>v.kind==='app'||v.kind==='lido').map(v=>appHit(v,P,add)),va=(R.vals||[]).filter(v=>!['app','lido','bridge'].includes(v.kind)).map(v=>valHit(v,E,add));
  claim=total;
@@ -251,17 +284,23 @@ function render(R){
 async function scan(eth,a,lite){const missed=[],guard=lite?null:timeout(scams(a),30000).catch(()=>null);
   const [price,vals,index,swaps,chains]=await Promise.all([prices(),
    (dep=>{dep.catch(()=>{});const known=new Set();let kp;return Promise.all([['Kiln',()=>kp=kiln(eth,a,dep,known)],['Rocket Pool nodes',()=>rocket(eth,a)],['Ethereum validators',()=>solo(eth,a,dep,known,kp)],['Lido',()=>lido(eth,a)],['well-known apps',()=>apps(eth,a)],['Arbitrum bridge',()=>arbBridge(eth,a)],['Optimism bridge',()=>opBridge(eth,a,'Optimism','explorer.optimism.io','0xbEb5Fc579115071764c7423A4f12eDde41f106Ed','optimism')],['Base bridge',()=>opBridge(eth,a,'Base','base.blockscout.com','0x49048044D57e1C92A77f79988d21Fa8fAF74E97e','base')],['Scroll bridge',()=>scrollBridge(eth,a)],...['base','optimism','arbitrum-one'].map(c=>['apps on '+SCAN[c][0],()=>appsOn(c,a)])].map(async([n,f])=>{try{return await timeout(f().catch(async()=>{await new Promise(z=>setTimeout(z,1200));return f()}),45000)}catch{missed.push(n);return null}})).then(l=>l.flat().filter(v=>{if(v?.bad)missed.push(v.bad);return v&&!v.bad}))})(deposits(a)),
-   lookup(a).catch(()=>{missed.push('the old-contract index');return[]}).then(l=>Promise.all(l.map(async h=>{const f=h.p[3];if(!f)return h;
-     try{const two=f.includes(','),c=new ethers.Contract(h.p[1],[`function ${f} view returns(uint256)`],eth),raw=await timeout(two?c.getFunction(f)(ethers.ZeroAddress,a):c.getFunction(f)(a),15000);
+   lookup(a).catch(()=>{missed.push('the old-contract index');return[]}).then(l=>Promise.all(l.map(async h=>{const f=h.p[3];if(f)try{const two=f.includes(','),c=new ethers.Contract(h.p[1],[`function ${f} view returns(uint256)`],eth),raw=await timeout(two?c.getFunction(f)(ethers.ZeroAddress,a):c.getFunction(f)(a),15000);
       if(raw===0n)return null;h.raw=raw;h.live='yes';h.eth=Number(raw)/1e18;
-      if(h.p[4]){const w=new ethers.Contract(h.p[1],[`function ${h.p[4]}`],eth).getFunction(h.p[4]);h.claim=await timeout(h.p[4].includes('uint256')?w.staticCall(raw,{from:a}):w.staticCall({from:a}),15000).then(()=>true,no)}}catch{}return h}))).then(l=>l.filter(Boolean)),
+      }catch{}
+     const st=h.p[7];if(!st)return h;try{if(st.some(x=>x.includes('S')))h.sh=await timeout(new ethers.Contract(h.p[1],['function balanceOf(address) view returns(uint256)'],eth).balanceOf(a),15000);
+      if(st.length===1&&(h.raw||!st[0].includes('A'))){const f=st[0][0],ty=f.slice(f.indexOf('(')+1,-1).split(','),V={A:h.raw,S:h.sh,Z:ethers.ZeroAddress,H:a},args=st[0].slice(1).map((x,i)=>V[x]!==undefined?V[x]:ty[i]==='bool'?x==='1':ty[i]==='bytes32'?ethers.ZeroHash:x);h.claim=await timeout(new ethers.Contract(h.p[1],['function '+f],eth).getFunction(f).staticCall(...args,{from:a}),15000).then(()=>true,no);
+       // Play the claim through on a copy of the chain and see what really reaches the wallet. Nothing is sent.
+       if(h.claim)try{const d=new ethers.Interface(['function '+f]).encodeFunctionData(f,args),z=await timeout(eth.send('eth_simulateV1',[{blockStateCalls:[{stateOverrides:{[a]:{balance:'0x56bc75e2d63100000'}},calls:[{from:a,to:h.p[1],data:d}]}],traceTransfers:true,validation:false},'latest']),15000),c=z[0].calls[0];
+        if(c.status==='0x1'){let e=0n,any=false;for(const l of c.logs||[])if(l.topics?.length===3&&l.topics[0]==='0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'&&l.topics[2].slice(-40).toLowerCase()===a.slice(2).toLowerCase()&&l.data!=='0x'&&BigInt(l.data)>0n){any=true;if(/^0xe{40}$/i.test(l.address))e+=BigInt(l.data)}
+         if(!any)return null;h.paid=true;if(!h.live&&e>0n&&!h.toks.length){h.eth=Number(e)/1e18;h.live='yes'}}}catch{}}
+}catch{}return h}))).then(l=>l.filter(Boolean)),
    Promise.all(SWAPS.map(async p=>{try{const c=new ethers.Contract(p.token,['function balanceOf(address) view returns(uint256)'],eth),raw=await timeout(c.balanceOf(a),15000);if(raw<10n**15n)return null;let fee=0,test;
      if(p.fee)fee=Number(await timeout(new ethers.Contract(p.to,['function fee() view returns(uint256)'],eth).fee(),15000))/1e18;
      if(p.test)test=await timeout(new ethers.Contract(p.to,['function '+p.fn],eth).getFunction(p.fn).staticCall(raw,{from:a}),15000).then(()=>true,no);
-     return{p,n:Number(raw)/1e18,fee,test}}catch{missed.push(p.old);return null}})).then(l=>l.filter(Boolean)),
+     return{p,n:Number(raw)/1e18,raw,fee,test}}catch{missed.push(p.old);return null}})).then(l=>l.filter(Boolean)),
    Promise.all(CHAINS.map(async([chain,n,coin,pid,w])=>{const pv=node(n);try{await timeout(pv._detectNetwork(),9000);const[b,x]=await Promise.all([timeout(pv.getBalance(a),12000),w?timeout(new ethers.Contract(w,['function balanceOf(address) view returns(uint256)'],pv).balanceOf(a),12000):0n]);
       const r=[];if(b>2n*10n**14n)r.push({chain,coin,id:pid,n:Number(b)/1e18});if(x>2n*10n**14n)r.push({chain,coin:'WETH',id:'ethereum',n:Number(x)/1e18});return r}catch{missed.push(chain);return[]}finally{pv.destroy()}})).then(l=>l.flat())]);
-  return{price,vals,index,swaps,chains,missed,...(lite?{}:{scam:await guard})}}
+  return{me:a,price,vals,index,swaps,chains,missed,...(lite?{}:{scam:await guard})}}
 // Scammers send fake transfers from addresses made to look like ones you use, hoping you copy the wrong one
 const alike=(x,y)=>{x=x.slice(2).toLowerCase();y=y.slice(2).toLowerCase();if(x===y)return false;let p=0,q=0;while(x[p]===y[p])p++;while(x[39-q]===y[39-q])q++;return p>=3&&q>=3&&p+q>=7};
 // Hidden characters, and letters from other alphabets that pass for ours
@@ -314,10 +353,10 @@ const start=v=>{const l=parse(v);out=$('out');return l.length>1?checkMany(l):che
 $('f').addEventListener('submit',e=>{e.preventDefault();start($('addr').value)});
 // A one-line box drops line breaks, so keep pasted lists apart
 $('addr').addEventListener('paste',e=>{const t=e.clipboardData?.getData('text')||'';if(/\n/.test(t.trim())){e.preventDefault();$('addr').value=t.trim().split(/\s+/).join(' ')}});
-self.Orion={scan,render,scams,node,setOut:x=>{out=x},timeout};
+self.Orion={scan,render,scams,node,ALL,slug,setOut:x=>{out=x},timeout};
 $('eg').addEventListener('click',()=>{run++;out=$('out');$('go').disabled=false;const g=n=>PROJ.find(p=>p[0]===n);
  render({example:true,missed:[],price:{ethereum:1600,[SWAPS[0].newToken.toLowerCase()]:.07},index:[{p:g('EtherDelta v2'),eth:1.42,toks:[],live:'no'},{p:g('Token.Store'),eth:.31,toks:[],live:'no'}].filter(h=>h.p),swaps:[{p:{...SWAPS[0],test:false},n:12500,fee:0}],chains:[{chain:'Base',coin:'ETH',id:'ethereum',n:.12}]})});
 // Links like foundbyorion.com/#0x… open with that wallet. The part after # is never sent to a server.
-const hs=decodeURIComponent((self.location?.hash||'').slice(1));if(/^(0x[0-9a-f]{40}|[a-z0-9.-]+\.eth)$/i.test(hs)){$('addr').value=hs;start(hs)}
+const hs=decodeURIComponent((self.location?.hash||'').slice(1));if(/^(0x[0-9a-f]{40}|[a-z0-9.-]+\.eth)$/i.test(hs)){$('addr').value=hs;start(hs)}else if(hs){const a=ALL.find(x=>slug(x[0])===hs);if(a)openProject(a)}
 const h=window.claude?.hot;h?.snapshot?.(()=>({a:$('addr').value}));h?.ready?.(d=>{if(d?.a)$('addr').value=d.a});
 }

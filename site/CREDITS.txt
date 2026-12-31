@@ -1,4 +1,4 @@
-Old-contract index (files in data/)
+Old-contract index and project notes (files in data/)
 Built from the Forgotten ETH public data, https://github.com/q84c6tsm95-create/forgotten-eth
 Copyright (c) the Forgotten ETH authors. MIT License:
 
