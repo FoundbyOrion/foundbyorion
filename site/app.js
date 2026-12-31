@@ -166,7 +166,7 @@ async function scrollBridge(eth,a){const j=await getJ(`https://mainnet-api-bridg
  return bridgeHit(eth,'Scroll','https://scroll.io/bridge',(j.data?.results||[]).filter(x=>x.token_amounts?.[0]).map(x=>({tok:x.token_type===1||!x.l1_token_address?ZERO:ethers.getAddress(x.l1_token_address),v:BigInt(x.token_amounts[0]),t:x.block_timestamp||0,ready:x.claim_info?.claimable!==false})),'one transaction')}
 function brHit(v,P,add){const pr=v.tok===ZERO?P.ethereum:v.pr,val=pr?v.amt*pr:null,when=v.t?new Date(v.t*1e3).toLocaleDateString('en-GB',{month:'long',year:'numeric'}):'';if(v.ready)add(val);
  return hit(`${v.name} bridge: withdrawal ${v.ready?'never claimed':'on its way'}`,fmt(v.amt)+' '+v.s,usd(val),[el('span',v.ready?'Checked on Ethereum just now: not claimed yet':'Still in the waiting period, so not in the total','ok'),para(`${plural(v.n,'withdrawal')} left ${v.name}${when?(v.n>1?', the oldest in ':' in ')+when:''} and ${v.ready?'never reached Ethereum. The money is waiting in the bridge.':'can be claimed on Ethereum about a week after it was sent.'}`),...(v.ready?[para('Claim on ',lnk('the bridge website',v.url),` with this wallet connected. It takes ${v.steps}, and needs a little ETH on Ethereum for the network fee.`)]:[])])}
-const CAT={dex:'Old exchange',ico:'Token sale refund',gambling:'Old onchain game',defi:'Old DeFi',nft:'Old NFT market',token:'Old token',masterchef:'Old farm',options:'Options',dao:'DAO refund',lending:'Lending',hack_recovery:'Hack recovery'};
+const CAT={dex:'Old exchange',ico:'Token sale refund',gambling:'Old onchain game',defi:'Old DeFi',found:'Found by our own search',nft:'Old NFT market',token:'Old token',masterchef:'Old farm',options:'Options',dao:'DAO refund',lending:'Lending',hack_recovery:'Hack recovery'};
 let out;const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
 const lnk=(x,h)=>{const a=el('a',x);a.href=h;a.target='_blank';a.rel='noopener';return a};
 const fmt=n=>n===0?'0':n<.0001?'under 0.0001':Number(n).toLocaleString('en-US',n<1?{maximumSignificantDigits:4}:{maximumFractionDigits:n<1000?2:0});
@@ -178,6 +178,7 @@ const ORION='https://x.com/Orion_Scope',PERSON='https://x.com/FoundbyOrion';
 out=$('out');
 // Project list
 $('np').textContent=STATS.projects+SWAPS.length+VAL.length+APPN.length+BR.length;$('nc').textContent=CHAINS.length+1;
+function entryOf(p){const c=ethers.getAddress(p[1].toLowerCase());return[p[0],CAT[p[2]]||'Old contract',()=>[where(c,S,p[7]&&p[7].some(x=>x[0][0]==='@')?'Old token contract':undefined),el('h4','How to claim'),...guide(p[0],c,p[7],{},S,p[8],p[9])],p[1].toLowerCase()]}
 const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const PORTAL={'Arbitrum bridge':'0x0B9857ae2D4A3DBe74ffE1d7DF045bb7F96E4840','Optimism bridge':'0xbEb5Fc579115071764c7423A4f12eDde41f106Ed','Base bridge':'0x49048044D57e1C92A77f79988d21Fa8fAF74E97e','Scroll bridge':'0x6774Bcbd5ceCeF1336b5300fb5186a12DDD8b367'};
 const ALL=[...SWAPS.map(p=>[p.name+' '+p.old,p.old+' to '+p.now+' swap',()=>[where(p.token,S,p.old+' token contract'),...(p.to!==p.token?[where(p.to,S,'Swap contract')]:[]),...swapGuide(p)]]),
@@ -185,9 +186,9 @@ const ALL=[...SWAPS.map(p=>[p.name+' '+p.old,p.old+' to '+p.now+' swap',()=>[whe
  ...VAL.map(v=>[...v,()=>[...(v[0]==='Kiln staking'?KILNS.map((k,i)=>where(ethers.getAddress(k),S,'Kiln contract '+(i+1))):[]),para('The steps depend on your validators. Check your wallet at the top of this page and we list every step, with the values to enter.')]]),
  ...BR.map(v=>[...v,()=>[where(PORTAL[v[0]],S,'Bridge contract on Ethereum'),...official(UI[v[0]])]]),
  ...CHAINS.map(c=>[c[0],'Chain balances',()=>[para(`Money here is already in your wallet, so there is no contract and nothing to claim. Open your wallet, switch the network to ${c[0]}, and you can send it or bridge it.`)]]),
- ...PROJ.filter(p=>p[6]).map(p=>[p[0],CAT[p[2]]||'Old contract',()=>[where(ethers.getAddress(p[1].toLowerCase()),S,p[7]&&p[7].some(x=>x[0][0]==='@')?'Old token contract':undefined),el('h4','How to claim'),...guide(p[0],ethers.getAddress(p[1].toLowerCase()),p[7],{},S,p[8],p[9])],p[1].toLowerCase()])];
-let infoP;const info=()=>infoP||=new Promise(ok=>{if(self.INFO)return ok(self.INFO);const x=el('script');x.src='data/info.js?v=13';x.onload=()=>ok(self.INFO||{});x.onerror=()=>{infoP=null;ok({})};document.head.append(x)});
-async function openProject(a){const d=$('proj'),b=$('projb');b.replaceChildren(el('h3',a[0]),el('p',a[1],'sub'),...a[2]());d.showModal();d.scrollTop=0;if(a[3]){const i=(await info())[a[3]];if(i&&b.firstChild?.textContent===a[0]){const x=[];if(i[0])x.push(el('p',i[0]));if(i[2]>=.01)x.push(el('p',`At the last scan it still held about ${fmt(i[2])} ETH${i[3]?` for ${i[3].toLocaleString('en-US')} ${i[3]===1?'wallet':'wallets'}`:''}.`,'sub'));b.children[1].after(...x)}}}
+ ...PROJ.filter(p=>p[6]).map(p=>entryOf(p))];
+let infoP;const info=()=>infoP||=new Promise(ok=>{if(self.INFO)return ok(self.INFO);const x=el('script');x.src='data/info.js?v=14';x.onload=()=>ok(self.INFO||{});x.onerror=()=>{infoP=null;ok({})};document.head.append(x)});
+async function openProject(a){const d=$('proj'),b=$('projb');b.replaceChildren(el('h3',a[0]),el('p',a[1],'sub'),...a[2]());d.showModal();d.scrollTop=0;if(a[3]){const i=(await info())[a[3]]||(self.INFO2||{})[a[3]];if(i&&b.firstChild?.textContent===a[0]){const x=[];if(i[0])x.push(el('p',i[0]));if(i[2]>=.01)x.push(el('p',`At the last scan it still held about ${fmt(i[2])} ETH${i[3]?` for ${i[3].toLocaleString('en-US')} ${i[3]===1?'wallet':'wallets'}`:''}.`,'sub'));b.children[1].after(...x)}}}
 $('projx').addEventListener('click',()=>$('proj').close());$('proj').addEventListener('click',e=>{if(e.target===$('proj'))$('proj').close()});
 $('projc').addEventListener('click',()=>{$('proj').close();$('addr').focus();$('addr').scrollIntoView({block:'center'})});
 let full=false;
@@ -246,6 +247,7 @@ function fee(R){if(R.example||!PAY.address||claimable<1)return;const d=el('div',
 const swapGuide=(p,raw)=>{const q=raw==null?'':String(raw),amt=()=>q?[' ',el('code',q),copy(q)]:[' your '+p.old+' balance, in the smallest unit'],o=[],u=UI[p.name],par=p.fn.slice(p.fn.indexOf('(')+1,-1).split(',').filter(Boolean),l=[];if(u)o.push(...official(u),el('p','Or straight from the contract:'));
  if(p.to!==p.token)l.push(li('Open ',lnk('the '+p.old+' token on Etherscan',S+p.token+'#writeContract'),', press "Contract", "Write Contract", then "Connect to Web3".'),li('Open ',el('code','approve'),'. Spender: ',el('code',p.to),copy(p.to),'. Amount:',...amt(),'. Press "Write" and confirm.'));
  l.push(li('Open ',lnk('the swap contract on Etherscan',S+p.to+'#writeContract'),' and connect the same wallet.'),li('Open ',el('code',p.fn.split('(')[0]),...(par.length?['. Fill in:',...par.flatMap((t,i)=>[i?', then':'',...(t==='address'?[' your own wallet address']:amt())])]:['. There is nothing to fill in']),'. Press "Write" and confirm.'),li('The new '+p.now+' arrives in the same wallet.'));o.push(el('h5','On Etherscan'),ol(l));return o};
+const LIVE=[];const addLive=l=>{for(const p of l||[]){if(!Array.isArray(p)||!/^0x[0-9a-fA-F]{40}$/.test(p[1])||!Array.isArray(p[7])||PROJ.some(x=>x[1].toLowerCase()===p[1].toLowerCase())||LIVE.some(x=>x[1].toLowerCase()===p[1].toLowerCase()))continue;LIVE.push(p);ALL.push(entryOf(p))}};
 function render(R){
  out.replaceChildren();const P=R.price,E=P.ethereum;let total=0,priced=true,claim=0;
  const add=v=>{if(v==null)priced=false;else total+=v;return v};
@@ -284,16 +286,16 @@ function render(R){
 async function scan(eth,a,lite){const missed=[],guard=lite?null:timeout(scams(a),30000).catch(()=>null);
   const [price,vals,index,swaps,chains]=await Promise.all([prices(),
    (dep=>{dep.catch(()=>{});const known=new Set();let kp;return Promise.all([['Kiln',()=>kp=kiln(eth,a,dep,known)],['Rocket Pool nodes',()=>rocket(eth,a)],['Ethereum validators',()=>solo(eth,a,dep,known,kp)],['Lido',()=>lido(eth,a)],['well-known apps',()=>apps(eth,a)],['Arbitrum bridge',()=>arbBridge(eth,a)],['Optimism bridge',()=>opBridge(eth,a,'Optimism','explorer.optimism.io','0xbEb5Fc579115071764c7423A4f12eDde41f106Ed','optimism')],['Base bridge',()=>opBridge(eth,a,'Base','base.blockscout.com','0x49048044D57e1C92A77f79988d21Fa8fAF74E97e','base')],['Scroll bridge',()=>scrollBridge(eth,a)],...['base','optimism','arbitrum-one'].map(c=>['apps on '+SCAN[c][0],()=>appsOn(c,a)])].map(async([n,f])=>{try{return await timeout(f().catch(async()=>{await new Promise(z=>setTimeout(z,1200));return f()}),45000)}catch{missed.push(n);return null}})).then(l=>l.flat().filter(v=>{if(v?.bad)missed.push(v.bad);return v&&!v.bad}))})(deposits(a)),
-   lookup(a).catch(()=>{missed.push('the old-contract index');return[]}).then(l=>Promise.all(l.map(async h=>{const f=h.p[3];if(f)try{const two=f.includes(','),c=new ethers.Contract(h.p[1],[`function ${f} view returns(uint256)`],eth),raw=await timeout(two?c.getFunction(f)(ethers.ZeroAddress,a):c.getFunction(f)(a),15000);
+   lookup(a).catch(()=>{missed.push('the old-contract index');return[]}).then(l=>Promise.all(l.concat(LIVE.map(p=>({p,eth:0,toks:[],extra:true}))).map(async h=>{const f=h.p[3];if(f)try{const two=f.includes(','),c=new ethers.Contract(h.p[1],[`function ${f} view returns(uint256)`],eth),raw=await timeout(two?c.getFunction(f)(ethers.ZeroAddress,a):c.getFunction(f)(a),15000);
       if(raw===0n)return null;h.raw=raw;h.live='yes';h.eth=Number(raw)/1e18;
       }catch{}
-     const st=h.p[7];if(!st)return h;try{if(st.some(x=>x.includes('S')))h.sh=await timeout(new ethers.Contract(h.p[1],['function balanceOf(address) view returns(uint256)'],eth).balanceOf(a),15000);
+     const st=h.p[7];if(!st)return h.extra?null:h;try{if(st.some(x=>x.includes('S')))h.sh=await timeout(new ethers.Contract(h.p[1],['function balanceOf(address) view returns(uint256)'],eth).balanceOf(a),15000);
       if(st.length===1&&(h.raw||!st[0].includes('A'))){const f=st[0][0],ty=f.slice(f.indexOf('(')+1,-1).split(','),V={A:h.raw,S:h.sh,Z:ethers.ZeroAddress,H:a},args=st[0].slice(1).map((x,i)=>V[x]!==undefined?V[x]:ty[i]==='bool'?x==='1':ty[i]==='bytes32'?ethers.ZeroHash:x);h.claim=await timeout(new ethers.Contract(h.p[1],['function '+f],eth).getFunction(f).staticCall(...args,{from:a}),15000).then(()=>true,no);
        // Play the claim through on a copy of the chain and see what really reaches the wallet. Nothing is sent.
        if(h.claim)try{const d=new ethers.Interface(['function '+f]).encodeFunctionData(f,args),z=await timeout(eth.send('eth_simulateV1',[{blockStateCalls:[{stateOverrides:{[a]:{balance:'0x56bc75e2d63100000'}},calls:[{from:a,to:h.p[1],data:d}]}],traceTransfers:true,validation:false},'latest']),15000),c=z[0].calls[0];
         if(c.status==='0x1'){let e=0n,any=false;for(const l of c.logs||[])if(l.topics?.length===3&&l.topics[0]==='0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'&&l.topics[2].slice(-40).toLowerCase()===a.slice(2).toLowerCase()&&l.data!=='0x'&&BigInt(l.data)>0n){any=true;if(/^0xe{40}$/i.test(l.address))e+=BigInt(l.data)}
          if(!any)return null;h.paid=true;if(!h.live&&e>0n&&!h.toks.length){h.eth=Number(e)/1e18;h.live='yes'}}}catch{}}
-}catch{}return h}))).then(l=>l.filter(Boolean)),
+}catch{}return h.extra&&h.live!=='yes'?null:h}))).then(l=>l.filter(Boolean)),
    Promise.all(SWAPS.map(async p=>{try{const c=new ethers.Contract(p.token,['function balanceOf(address) view returns(uint256)'],eth),raw=await timeout(c.balanceOf(a),15000);if(raw<10n**15n)return null;let fee=0,test;
      if(p.fee)fee=Number(await timeout(new ethers.Contract(p.to,['function fee() view returns(uint256)'],eth).fee(),15000))/1e18;
      if(p.test)test=await timeout(new ethers.Contract(p.to,['function '+p.fn],eth).getFunction(p.fn).staticCall(raw,{from:a}),15000).then(()=>true,no);
@@ -346,17 +348,29 @@ async function check(v){const id=++run,here=()=>id===run,say=t=>{if(here())out.r
    let w=null;try{w=asAddr((await many(eth,KILNS.map(K=>[K,enc('getWithdrawer',v.validator.pubkey)]))).find(x=>x))}catch{}a=w&&w!==ethers.ZeroAddress?w:ethers.getAddress('0x'+c.slice(-40))}
   else return say('Paste a full 0x address (42 characters), a name ending in .eth, or a validator number.');
   say('Searching old contracts, bridges, apps, validators, token swaps and other chains…');
-  const R=await scan(eth,a);if(here())render(R);
+  await timeout(feed(),4000).catch(()=>0);const R=await scan(eth,a);if(here())render(R);
  }catch(e){say('Something went wrong, so this is not a result. Try again in a minute.')}
  finally{if(here())$('go').disabled=false}}
 const start=v=>{const l=parse(v);out=$('out');return l.length>1?checkMany(l):check(l.length===1&&v.trim().length>50&&!/^0x[0-9a-f]{96}$/i.test(v.trim())?l[0]:v)};
 $('f').addEventListener('submit',e=>{e.preventDefault();start($('addr').value)});
 // A one-line box drops line breaks, so keep pasted lists apart
 $('addr').addEventListener('paste',e=>{const t=e.clipboardData?.getData('text')||'';if(/\n/.test(t.trim())){e.preventDefault();$('addr').value=t.trim().split(/\s+/).join(' ')}});
-self.Orion={scan,render,scams,node,ALL,slug,setOut:x=>{out=x},timeout};
+self.Orion={addLive,KNOWN:()=>[...PROJ.map(p=>p[1]),...LIVE.map(p=>p[1]),...APPS.flatMap(p=>[p.c,p.to].filter(Boolean)),...SWAPS.flatMap(p=>[p.token,p.newToken,p.to]),...KILNS,LIDO,...Object.values(PORTAL),MC],scan,render,scams,node,ALL,slug,setOut:x=>{out=x},timeout};
 $('eg').addEventListener('click',()=>{run++;out=$('out');$('go').disabled=false;const g=n=>PROJ.find(p=>p[0]===n);
  render({example:true,missed:[],price:{ethereum:1600,[SWAPS[0].newToken.toLowerCase()]:.07},index:[{p:g('EtherDelta v2'),eth:1.42,toks:[],live:'no'},{p:g('Token.Store'),eth:.31,toks:[],live:'no'}].filter(h=>h.p),swaps:[{p:{...SWAPS[0],test:false},n:12500,fee:0}],chains:[{chain:'Base',coin:'ETH',id:'ethereum',n:.12}]})});
+// What's new, read live from our own bot, so the page never needs an update for it
+const FEED='https://foundbyorion-bot.netlify.app/latest';
+const ago=t=>{const d=Math.floor((Date.now()-t)/864e5);return d<1?'today':d===1?'yesterday':d<45?d+' days ago':Math.round(d/30)+' months ago'},dmy=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const open_=n=>{const a=ALL.find(x=>slug(x[0])===n);return a?()=>openProject(a):null};
+const row=(top,sub,go)=>{const d=el(go?'button':'div',top,'row1');if(go){d.type='button';d.addEventListener('click',go)}d.append(el('span',sub));return d};
+let feedP;const feed=()=>feedP||=timeout(fetch(FEED).then(r=>r.json()),9000).then(j=>{addLive((j.added||[]).map(x=>x.p));self.INFO2=Object.fromEntries((j.added||[]).filter(x=>x.p).map(x=>[x.p[1].toLowerCase(),[x.about,'',x.eth,x.own]]));$('np').textContent=+$('np').textContent+LIVE.length;list();return j}).catch(()=>null);
+async function latest(){const j=await feed();if(!j)return;const C=(j.claimed||[]).slice(0,7),A=(j.added||[]),N=(j.closing||[]);
+ $('l1').replaceChildren(...(C.length?C.map(m=>row(`${fmt(m.eth)} ETH (${usd(m.usd)}) came out of ${m.name}`,ago(m.at),open_(m.slug))):[para('Nothing in the last few days.')]));
+ $('l2').replaceChildren(...A.slice(0,7).map(x=>row(x.p?x.p[0]:x.name,'Added '+dmy(x.date)+(x.eth>=1?`, about ${fmt(x.eth)} ETH inside`:x.note?', '+x.note:''),x.p?open_(slug(x.p[0])):x.slug?open_(x.slug):null)));
+ $('l3').replaceChildren(...(N.length?N.map(x=>{const d=row(x.name,x.at?dmy(x.at)+'. '+x.text:x.text);if(/^https:/.test(x.url||''))d.append(lnk('Official page',x.url));return d}):[para('Nothing we know of right now.')]));
+ $('latest').hidden=false;if(self.location.hash==='#latest')$('latest').scrollIntoView()}
+if(self.location&&$('l1'))latest();
 // Links like foundbyorion.com/#0x… open with that wallet. The part after # is never sent to a server.
-const hs=decodeURIComponent((self.location?.hash||'').slice(1));if(/^(0x[0-9a-f]{40}|[a-z0-9.-]+\.eth)$/i.test(hs)){$('addr').value=hs;start(hs)}else if(hs){const a=ALL.find(x=>slug(x[0])===hs);if(a)openProject(a)}
+const hs=decodeURIComponent((self.location?.hash||'').slice(1));if(/^(0x[0-9a-f]{40}|[a-z0-9.-]+\.eth)$/i.test(hs)){$('addr').value=hs;start(hs)}else if(hs&&!document.getElementById(hs)){const a=ALL.find(x=>slug(x[0])===hs);if(a)openProject(a);else feed().then(()=>{const b=ALL.find(x=>slug(x[0])===hs);if(b)openProject(b)})}
 const h=window.claude?.hot;h?.snapshot?.(()=>({a:$('addr').value}));h?.ready?.(d=>{if(d?.a)$('addr').value=d.a});
 }
