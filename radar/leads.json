@@ -1,1 +1,34 @@
-{"leads":[]}
+{
+ "leads": [
+  {
+   "name": "MetaMask Pooled Staking",
+   "contract": "0x4fef9d741011476750a243ac70b9789a63dd47df",
+   "chain": "ethereum",
+   "about": "MetaMask is ending its pooled ETH staking on 31 January 2027. People who staked still own about 57,900 ETH here and can ask to leave with enterExitQueue, then collect with claimExitedAssets.",
+   "url": "https://support.metamask.com/trade/earn/stake/exit-staking/",
+   "deadline": "2027-01-31",
+   "eth": 53822,
+   "date": "2027-01-01"
+  },
+  {
+   "name": "Angle Protocol (EURA and USDA)",
+   "contract": "0x00253582b2a3FE112feEC532221d9708c64cEFAb",
+   "chain": "ethereum",
+   "about": "Angle is closing. People holding EURA can swap it here for EURC at 1 to 1 with swapExactInput. USDA swaps for USDC in the same way at 0x222222fD79264BBE280b4986F6FEfBC3524d0137. The Angle apps go offline on 1 March 2027.",
+   "url": "https://github.com/AngleProtocol/angle-exit-guide",
+   "deadline": "2027-02-28",
+   "eth": 0,
+   "date": "2027-01-01"
+  },
+  {
+   "name": "Eclipse Bridge",
+   "contract": "0x504392F02ee64D6B51aD3bCf7999E69EBe28b30a",
+   "chain": "ethereum",
+   "about": "Eclipse, a layer 2 network, is closing. People must start moving their ETH out by 15 February 2027, wait 24 hours, then claim it on Ethereum by 28 February 2027. The ETH is held in the Eclipse treasury contract 0xD7E4b67E735733aC98a88F13D087d8aac670E644.",
+   "url": "https://app.eclipse.xyz/bridge",
+   "deadline": "2027-02-15",
+   "eth": 2000,
+   "date": "2027-01-01"
+  }
+ ]
+}
