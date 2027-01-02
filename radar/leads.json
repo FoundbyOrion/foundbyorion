@@ -29,6 +29,26 @@
    "deadline": "2027-02-15",
    "eth": 2000,
    "date": "2027-01-01"
+  },
+  {
+   "name": "Zilliqa (ZIL) move to Ethereum",
+   "contract": "0x2E669BAFbfcD5Ac83DD87C00430d4E3E9CAB4DdD",
+   "chain": "ethereum",
+   "about": "Zilliqa closed its own network in December 2026. All 21 billion new ZIL sit in this contract, and people who held ZIL in a normal wallet can claim theirs 1 to 1. Claims are not open yet: Zilliqa expects to open them around 4 January 2027, with no end date. Never send ZIL or ETH to this address.",
+   "url": "https://www.zilliqa.com/migration.html",
+   "deadline": "",
+   "eth": 0,
+   "date": "2027-01-02"
+  },
+  {
+   "name": "Clearpool (CPOOL to CLEAR)",
+   "contract": "0x5bd8837289ef44d32dfc2b9fdb8fc6f2c1636dca",
+   "chain": "ethereum",
+   "about": "Clearpool replaced its CPOOL token with CLEAR. People still holding CPOOL can approve it and call swap to get CLEAR 1 to 1 until 17 February 2027. About 69 million CLEAR are still in the contract.",
+   "url": "https://docs.clearpool.finance/clearpool/token/cpool/cpool-clear-migration",
+   "deadline": "2027-02-17",
+   "eth": 0,
+   "date": "2027-01-02"
   }
  ]
 }
